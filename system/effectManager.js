@@ -127,7 +127,9 @@ export class EffectManager {
      IMPACTO
      ======================================================= */
 
-  impact(position, color, velocity = 0.8) {
+  impact(position, color, velocity = 0.8, options = {}) {
+    const ringScale = options.ringScale ?? 1;
+    const flashScale = options.flashScale ?? 1;
     const strength = 0.72 + velocity * 0.5;
 
     this.energy = Math.min(1.6, this.energy + 0.12 + velocity * 0.16);
@@ -135,13 +137,13 @@ export class EffectManager {
     // Con movimiento reducido conservamos un destello breve
     // en lugar de anillos expansivos.
     if (this.reducedMotion) {
-      this.spawnFlash(position, color, strength * 0.85);
+      this.spawnFlash(position, color, strength * 0.85, flashScale);
       return;
     }
 
-    this.spawnRing(position, color, strength, false);
-    this.spawnRing(position, color, strength * 1.2, true);
-    this.spawnFlash(position, color, strength);
+    this.spawnRing(position, color, strength, false, ringScale);
+    this.spawnRing(position, color, strength * 1.2, true, ringScale);
+    this.spawnFlash(position, color, strength, flashScale);
 
     // Segundo anillo con retardo visual mínimo
     this.spawnRing(
@@ -149,10 +151,11 @@ export class EffectManager {
       color,
       strength * 0.55,
       false,
+      ringScale * 0.85,
     );
   }
 
-  spawnRing(position, color, strength, isFloor) {
+  spawnRing(position, color, strength, isFloor, scale = 1) {
     const item = this.rings.find((entry) => entry.life <= 0);
 
     if (!item) {
@@ -172,7 +175,7 @@ export class EffectManager {
       mesh.rotation.x = 0;
     }
 
-    mesh.scale.setScalar(0.35 * strength);
+    mesh.scale.setScalar(0.35 * strength * scale);
     mesh.rotation.z = isFloor ? 0 : Math.random() * Math.PI;
 
     material.color.setHex(color);
@@ -180,11 +183,11 @@ export class EffectManager {
 
     item.life = isFloor ? 0.82 : 0.56;
     item.maxLife = item.life;
-    item.baseScale = isFloor ? 6.2 : 3.4;
+    item.baseScale = (isFloor ? 6.2 : 3.4) * scale;
     item.isFloor = isFloor;
   }
 
-  spawnFlash(position, color, strength) {
+  spawnFlash(position, color, strength, scale = 1) {
     const item = this.flashes.find((entry) => entry.life <= 0);
 
     if (!item) {
@@ -197,15 +200,15 @@ export class EffectManager {
     sprite.position.copy(position);
     sprite.position.z += 0.08;
 
-    const scale = 1.15 * strength;
-    sprite.scale.set(scale, scale, 1);
+    const spriteScale = 1.15 * strength * scale;
+    sprite.scale.set(spriteScale, spriteScale, 1);
 
     material.color.setHex(color);
     material.opacity = 0.72;
 
     item.life = 0.34;
     item.maxLife = 0.34;
-    item.baseScale = scale;
+    item.baseScale = spriteScale;
   }
 
   /* =======================================================

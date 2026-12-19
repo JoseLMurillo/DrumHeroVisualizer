@@ -140,6 +140,9 @@ export class Stage {
     this.time = 0;
     this.pulseEnergy = 0;
 
+    this.instrument = options.instrument ?? "drums";
+    this.viewport = { width: 0, height: 0 };
+
     this.pointer = { x: 0, y: 0 };
     this.pointerTarget = { x: 0, y: 0 };
 
@@ -514,9 +517,125 @@ export class Stage {
       return;
     }
 
+    this.viewport = { width, height };
+
     const aspect = width / Math.max(1, height);
 
+    this.applyCamera(aspect, height);
+
+    this.camera.updateProjectionMatrix();
+
+    if (this.introProgress >= 1) {
+      this.camera.position.copy(this.cameraBase);
+      this.camera.lookAt(this.cameraTarget);
+    }
+  }
+
+  /**
+   * Cambia la composición de cámara entre batería y piano.
+   * El piano queda más grande y en la parte inferior del encuadre.
+   */
+  setInstrument(instrument) {
+    const valid = ["drums", "piano", "bass", "guitar"];
+    const next = valid.includes(instrument) ? instrument : "drums";
+
+    if (next === this.instrument) {
+      return;
+    }
+
+    this.instrument = next;
+
+    if (this.viewport.width > 0) {
+      this.setViewport(this.viewport.width, this.viewport.height);
+    }
+  }
+
+  applyCamera(aspect, height) {
     this.camera.aspect = aspect;
+
+    if (this.instrument === "bass") {
+      if (aspect < 0.8) {
+        this.camera.fov = 35;
+        this.cameraBase.set(0.1, 4.1, 18);
+        this.cameraTarget.set(0.1, 4.1, 0.5);
+      } else if (aspect < 1.25) {
+        this.camera.fov = 34;
+        this.cameraBase.set(0.1, 4.1, 15);
+        this.cameraTarget.set(0.1, 4.1, 0.5);
+      } else if (aspect < 1.65) {
+        this.camera.fov = 34;
+        this.cameraBase.set(0.1, 4.05, 13.5);
+        this.cameraTarget.set(0.1, 4.05, 0.5);
+      } else {
+        this.camera.fov = 34;
+        this.cameraBase.set(0.1, 4, 13);
+        this.cameraTarget.set(0.1, 4, 0.5);
+      }
+
+      if (aspect >= 1.65 && height < 560) {
+        this.camera.fov = 33;
+        this.cameraBase.set(0.1, 4, 12.5);
+        this.cameraTarget.set(0.1, 4, 0.5);
+      }
+
+      return;
+    }
+
+    if (this.instrument === "guitar") {
+      if (aspect < 0.8) {
+        this.camera.fov = 35;
+        this.cameraBase.set(0, 4.25, 15.8);
+        this.cameraTarget.set(0, 4.25, 0.5);
+      } else if (aspect < 1.25) {
+        this.camera.fov = 35;
+        this.cameraBase.set(0, 4.25, 13.3);
+        this.cameraTarget.set(0, 4.25, 0.5);
+      } else if (aspect < 1.65) {
+        this.camera.fov = 35;
+        this.cameraBase.set(0, 4.25, 12);
+        this.cameraTarget.set(0, 4.25, 0.5);
+      } else {
+        this.camera.fov = 35;
+        this.cameraBase.set(0, 4.25, 11.5);
+        this.cameraTarget.set(0, 4.25, 0.5);
+      }
+
+      if (aspect >= 1.65 && height < 560) {
+        this.camera.fov = 34;
+        this.cameraBase.set(0, 4.25, 11);
+        this.cameraTarget.set(0, 4.25, 0.5);
+      }
+
+      return;
+    }
+
+    if (this.instrument === "piano") {
+      if (aspect < 0.8) {
+        this.camera.fov = 29;
+        this.cameraBase.set(0, 7.8, 33);
+        this.cameraTarget.set(0, 2.8, 0.2);
+      } else if (aspect < 1.25) {
+        this.camera.fov = 28;
+        this.cameraBase.set(0, 6.6, 25);
+        this.cameraTarget.set(0, 2.4, 0.2);
+      } else if (aspect < 1.65) {
+        this.camera.fov = 26;
+        this.cameraBase.set(0, 5.3, 18.5);
+        this.cameraTarget.set(0, 2, 0.15);
+      } else {
+        this.camera.fov = 25;
+        this.cameraBase.set(0, 4.7, 15.5);
+        this.cameraTarget.set(0, 1.9, 0.1);
+      }
+
+      if (aspect >= 1.65 && height < 560) {
+        this.camera.fov = 24;
+        this.cameraBase.set(0, 4.2, 14);
+        this.cameraTarget.set(0, 1.8, 0.1);
+      }
+
+      return;
+    }
 
     // El kit se mantiene centrado y con margen para las notas.
     if (aspect < 1.25) {
@@ -545,13 +664,6 @@ export class Stage {
       this.camera.fov = 22;
       this.cameraBase.set(0, 12.5, 58);
       this.cameraTarget.set(0, 2.8, 0);
-    }
-
-    this.camera.updateProjectionMatrix();
-
-    if (this.introProgress >= 1) {
-      this.camera.position.copy(this.cameraBase);
-      this.camera.lookAt(this.cameraTarget);
     }
   }
 

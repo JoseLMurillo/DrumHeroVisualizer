@@ -219,6 +219,12 @@ export class DrumKit {
     }
   }
 
+  setVisible(visible) {
+    for (const element of Object.values(this.elements)) {
+      element.group.visible = Boolean(visible);
+    }
+  }
+
   getNameFromMidi(midiNote) {
     return this.midiMap[midiNote];
   }

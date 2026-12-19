@@ -139,7 +139,17 @@ export class PlaybackManager {
         */
 
     if (this.playing && this.audioManager && this.audioManager.hasAudio()) {
-      this.currentTime = this.audioManager.getTime();
+      const audioTime = this.audioManager.getTime();
+
+      /*
+        Si los stems terminan antes que la animación, seguimos
+        con el reloj interno para que el MIDI no se congele.
+      */
+      if (this.audioManager.hasEnded() && audioTime < this.duration) {
+        this.currentTime += delta * this.playbackRate;
+      } else {
+        this.currentTime = audioTime;
+      }
     } else if (this.playing) {
       /*
             Si todavía no hay audio,
@@ -160,6 +170,14 @@ export class PlaybackManager {
       this.currentTime = this.duration;
 
       this.playing = false;
+
+      /*
+        Detener también los stems para que ningún audio
+        siga sonando cuando termina la animación.
+      */
+      if (this.audioManager) {
+        this.audioManager.pause();
+      }
     }
   }
 

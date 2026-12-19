@@ -9,10 +9,10 @@
     <meta name="theme-color" content="#050505" />
     <meta
       name="description"
-      content="PULSE — visualizador de batería MIDI en tiempo real. Una experiencia audiovisual cinematográfica."
+      content="PULSE — visualizador de batería, piano, bajo y guitarra MIDI en tiempo real. Una experiencia audiovisual cinematográfica."
     />
 
-    <title>PULSE — Drum Visualizer</title>
+    <title>PULSE — Instrument Visualizer</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,7 +58,7 @@
         </p>
 
         <h1 class="intro__title">
-          <span class="intro__line"><span>DRUM</span></span>
+          <span class="intro__line"><span>PULSE</span></span>
           <span class="intro__line intro__line--outline"
             ><span>VISUALIZER</span></span
           >
@@ -66,7 +66,7 @@
 
         <div class="intro__footer">
           <p class="intro__copy">
-            Señales de luz sobre cuero y metal.<br />
+            Señales de luz sobre cuero, metal, teclas y cuerdas.<br />
             Cada golpe, una coordenada.
           </p>
           <div class="intro__loop" aria-hidden="true">
@@ -99,7 +99,7 @@
           </span>
           <span class="brand__text">
             <strong>PULSE</strong>
-            <small>Drum visualizer</small>
+            <small>Drums · piano · bass · guitar</small>
           </span>
         </a>
 
@@ -112,10 +112,115 @@
         </div>
 
         <div class="hud__actions">
+          <button
+            class="instrument-chip"
+            type="button"
+            id="instrument-chip"
+            aria-label="Cambiar instrumento"
+            title="Cambiar instrumento"
+          >
+            <span class="instrument-chip__dot" aria-hidden="true"></span>
+            <span id="instrument-chip-label">Batería</span>
+          </button>
+
           <div class="bpm-chip" title="Tempo actual">
             <span>BPM</span>
             <strong id="tempo-value">—</strong>
           </div>
+
+          <button
+            class="icon-btn"
+            type="button"
+            id="note-labels-toggle"
+            aria-label="Mostrar nombres de notas"
+            aria-pressed="false"
+            title="Nombres de notas (N)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M10 17.2V5.9l7-1.6v10.2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <ellipse
+                cx="7.4"
+                cy="17.6"
+                rx="2.7"
+                ry="2.1"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <ellipse
+                cx="14.4"
+                cy="14.5"
+                rx="2.7"
+                ry="2.1"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          </button>
+
+          <button
+            class="notation-chip"
+            type="button"
+            id="note-naming-toggle"
+            aria-label="Notación: cifrado (C, D, E). Cambiar a nombres"
+            title="Cambiar notación"
+            hidden
+          >
+            <span id="note-naming-label">C D E</span>
+          </button>
+
+          <button
+            class="icon-btn"
+            type="button"
+            id="stem-mixer-toggle"
+            aria-label="Mostrar mezclador de stems"
+            aria-expanded="false"
+            aria-controls="stem-mixer"
+            title="Mezclador de stems"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+              <circle
+                cx="9"
+                cy="7"
+                r="2.4"
+                fill="var(--ink-2)"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <circle
+                cx="15"
+                cy="12"
+                r="2.4"
+                fill="var(--ink-2)"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <circle
+                cx="11"
+                cy="17"
+                r="2.4"
+                fill="var(--ink-2)"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+            <span class="icon-btn__badge" id="stem-badge" hidden>0</span>
+          </button>
 
           <button
             class="icon-btn"
@@ -166,18 +271,68 @@
       </header>
 
       <!-- ===================================================
+           MEZCLADOR DE STEMS
+           Capa de UI independiente de la animación.
+           =================================================== -->
+
+      <aside
+        id="stem-mixer"
+        class="stem-mixer"
+        aria-label="Mezclador de stems de audio"
+        aria-hidden="true"
+      >
+        <header class="stem-mixer__head">
+          <div class="stem-mixer__title">
+            <p class="eyebrow">
+              <span class="pulse-dot"></span>
+              Stem mixer
+            </p>
+            <span class="stem-mixer__count" id="stem-count">00</span>
+          </div>
+
+          <button
+            class="icon-btn icon-btn--tiny"
+            type="button"
+            id="stem-mixer-close"
+            aria-label="Cerrar mezclador de stems"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </header>
+
+        <div class="stem-mixer__body" id="stem-list"></div>
+
+        <p class="stem-mixer__empty" id="stem-empty">
+          Carga una carpeta con MIDI y stems para mezclar cada canal.
+        </p>
+
+        <footer class="stem-mixer__foot">
+          <span>M · mute</span>
+          <span>S · solo</span>
+          <span>Vol · %</span>
+        </footer>
+      </aside>
+
+      <!-- ===================================================
            ETIQUETAS EDITORIALES
            =================================================== -->
 
       <div class="scene-label" aria-hidden="true">
         <span>LIVE</span>
         <span class="scene-label__line"></span>
-        <span>SESSION 01</span>
+        <span id="scene-mode">SESSION 01</span>
       </div>
 
       <div class="kit-legend" aria-hidden="true">
-        <span class="kit-legend__title">KIT MAP</span>
-        <ul>
+        <span class="kit-legend__title" id="legend-title">KIT MAP</span>
+        <ul id="legend-list">
           <li><i style="--dot: #7194ff"></i>Kick</li>
           <li><i style="--dot: #ff6b6b"></i>Snare</li>
           <li><i style="--dot: #ffd166"></i>Hi-hat</li>
@@ -409,6 +564,142 @@
         <div class="drawer__body">
           <section class="drawer__section">
             <div class="field-label">
+              <span>Instrumento</span>
+            </div>
+
+            <div
+              class="instrument-switch"
+              role="group"
+              aria-label="Seleccionar instrumento"
+            >
+              <button
+                class="instrument-option is-active"
+                type="button"
+                data-instrument="drums"
+                aria-pressed="true"
+              >
+                <span class="instrument-option__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <ellipse
+                      cx="12"
+                      cy="7"
+                      rx="6.5"
+                      ry="2.4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M5.5 7v8.5c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4V7M5.5 11.2c0 1.3 2.9 2.4 6.5 2.4s6.5-1.1 6.5-2.4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span class="instrument-option__text">
+                  <strong>Batería</strong>
+                  <small>Kit acústico</small>
+                </span>
+              </button>
+
+              <button
+                class="instrument-option"
+                type="button"
+                data-instrument="piano"
+                aria-pressed="false"
+              >
+                <span class="instrument-option__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <rect
+                      x="3.5"
+                      y="5"
+                      width="17"
+                      height="13"
+                      rx="1.6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                    />
+                    <path
+                      d="M3.5 12h17M8 12v6M12 12v6M16 12v6M10 5v6M14.5 5v6"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.35"
+                    />
+                  </svg>
+                </span>
+                <span class="instrument-option__text">
+                  <strong>Piano</strong>
+                  <small>61 teclas · 5 octavas</small>
+                </span>
+              </button>
+
+              <button
+                class="instrument-option"
+                type="button"
+                data-instrument="bass"
+                aria-pressed="false"
+              >
+                <span class="instrument-option__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M2.8 17.8c0-2.1 1.7-3.8 3.8-3.8 1.1 0 2.1.5 2.8 1.3l10.4-9 1.4 1.4-10.4 9c-.1 2-1.7 3.6-3.7 3.6-2.4 0-4.3-2-4.3-4.5Z"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M8.8 15.4 20 5.8"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span class="instrument-option__text">
+                  <strong>Bajo</strong>
+                  <small>4 cuerdas · 24 trastes</small>
+                </span>
+              </button>
+
+              <button
+                class="instrument-option"
+                type="button"
+                data-instrument="guitar"
+                aria-pressed="false"
+              >
+                <span class="instrument-option__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path
+                      d="M3.2 18.2c-1.5 0-2.7-1.4-2.7-3.1 0-1.9 1.5-3.3 3.3-3.3h.1c.1-1.7 1.4-3 3.1-3 1.2 0 2.3.7 2.9 1.8L20.3 2.7l1.2 1.2-7.4 9.1c.2 2.2-1.5 4.2-3.8 4.2-.5 0-1-.1-1.4-.3"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M9.3 13.9 20 4.9M10.5 15.2 20.8 6.3M8 12.5 18.9 3.4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </span>
+                <span class="instrument-option__text">
+                  <strong>Guitarra</strong>
+                  <small>6 cuerdas · 24 trastes</small>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <section class="drawer__section">
+            <div class="field-label">
               <span>Biblioteca</span>
               <span class="field-label__count" id="song-count">00</span>
             </div>
@@ -444,6 +735,45 @@
                 />
               </svg>
             </button>
+          </section>
+
+          <section class="drawer__section drawer__section--folder">
+            <div class="field-label">
+              <span>Carpeta del set</span>
+              <span class="field-label__count" id="folder-file-count">MIDI + STEMS</span>
+            </div>
+
+            <label class="file-drop file-drop--folder">
+              <input
+                type="file"
+                id="folder-input"
+                webkitdirectory
+                directory
+                multiple
+              />
+              <span class="file-drop__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M3.5 7.5h6l2 2.5h9v9.5a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3.5 19V7.5Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M3.5 10h17"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                  />
+                </svg>
+              </span>
+              <span class="file-drop__text">
+                <strong>Seleccionar carpeta</strong>
+                <small id="folder-file-name">MIDI + audio stems</small>
+              </span>
+              <span class="file-drop__cta">Elegir</span>
+            </label>
           </section>
 
           <section class="drawer__section drawer__section--files">
